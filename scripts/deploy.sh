@@ -36,8 +36,14 @@ bash "$SCRIPT_DIR/fix-docker-ipv4.sh"
 echo "==> Deploy-Modus: $DEPLOY_TARGET"
 export DOCKER_BUILDKIT=1
 
+# Vor api/all-Build: Platz schaffen (PyTorch-Layer brauchen beim Export viel temporären Speicher).
+# Überspringen: DOCKER_CLEANUP=0 ./scripts/deploy.sh
+if [[ "${DOCKER_CLEANUP:-1}" == "1" && "$DEPLOY_TARGET" != "restart" ]]; then
+  bash "$SCRIPT_DIR/docker-disk-cleanup.sh"
+fi
+
+# Legacy-Flag (weiterhin unterstützt)
 if [[ "${DOCKER_PRUNE_BUILDER:-0}" == "1" ]]; then
-  echo "==> Docker Build-Cache leeren (nur bei Speicherproblemen nötig)"
   docker builder prune -af >/dev/null 2>&1 || true
 fi
 
